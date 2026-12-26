@@ -413,6 +413,7 @@ TestKit::test('Oberfläche auf Englisch', function ()
 class UnpublishedArchivDoktor extends ArchivDoktor
 {
     protected const PUBLISHED = false;
+    protected const FORUM_URL = '';
 }
 
 TestKit::test('Formularaufbau: feste Bereiche in der richtigen Reihenfolge, Hinweise ausblendbar', function ()
@@ -426,12 +427,15 @@ TestKit::test('Formularaufbau: feste Bereiche in der richtigen Reihenfolge, Hinw
         }, json_decode($module->GetConfigurationForm(), true)['elements'])));
     };
     $module->AckNews();
+    //Der Hinweis führt zum echten Thread und lässt sich ausblenden
+    TestKit::true(strpos(json_encode(json_decode($module->GetConfigurationForm()), JSON_UNESCAPED_SLASHES), "echo 'https://community.symcon.de/t/beta-modul-dg65-toolkit-archiv-doktor-fehler-im-archiv-finden-und-reparieren/145343';") !== false);
+    $module->AckForumHint();
     $all = $captions();
     TestKit::same('👋  What is this module for?', $all[0]);
     TestKit::same('📖  Documentation & help', $all[1]);
     TestKit::same('🪟  Form: layout', $all[count($all) - 2]);
     TestKit::same('🧡  About this module', $all[count($all) - 1]);
-    //Ohne Forum-Thread kein Feedback, ohne Veröffentlichung keine Neuigkeiten und keine toten Links
+    //Ausgeblendet oder ohne Forum-Thread kein Feedback, ohne Veröffentlichung keine Neuigkeiten und keine toten Links
     TestKit::same(false, strpos($module->GetConfigurationForm(), 'ForumHintPanel'));
     $hidden = new UnpublishedArchivDoktor(Mini::id());
     $hidden->Create();
@@ -471,7 +475,7 @@ TestKit::test('veröffentlicht: Neuigkeiten und Feedback nach der gemeinsamen Re
     $all = panelNames(elementsOf($module));
     TestKit::same(['PurposeIntroPanel', 'NewsPanel', '📖  Documentation & help', 'TuningPanel', 'RangePanel', 'FormLayoutPanel', 'ForumHintPanel', '🧡  About this module'], $all);
     $elements = elementsOf($module);
-    TestKit::same('🆕  Neu bis Version 0.9.3', $elements[1]['caption']);
+    TestKit::same('🆕  Neu bis Version 0.9.4', $elements[1]['caption']);
     $forum = $elements[count($elements) - 2];
     TestKit::same([true, 3], [$forum['expanded'], count($forum['items'])]);
     TestKit::same("echo 'https://example.org/thread';", $forum['items'][1]['onClick']);

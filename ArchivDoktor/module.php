@@ -59,12 +59,15 @@ class ArchivDoktor extends IPSModule
     //Neuigkeiten und Links zum Repository nur, wenn es öffentlich ist
     protected const PUBLISHED = true;
     //Adresse des Forum-Threads. Leer = es gibt noch keinen, das Feedback-Panel entfällt
-    protected const FORUM_URL = '';
+    protected const FORUM_URL = 'https://community.symcon.de/t/beta-modul-dg65-toolkit-archiv-doktor-fehler-im-archiv-finden-und-reparieren/145343';
 
     private const LIBRARY_GUID = '{D2DBF888-92DD-402E-A31E-4644F991625A}';
     private const REPO_URL = 'https://github.com/DG65/ArchivDoktor';
     //Neuigkeiten je Version, Texte englisch (Deutsch in locale.json)
     private const NEWS_VERSIONS = [
+        '0.9.4' => [
+            '• New: link to the forum thread for feedback, bugs and wishes.'
+        ],
         '0.9.3' => [
             '• First public version (beta).'
         ]

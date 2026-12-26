@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.4 — 26.12.2026
+
+- Neu: Bereich „Feedback im Symcon-Forum“ mit Link zum Forum-Thread. Er lässt sich ausblenden.
+
 ## 0.9.3 — 26.12.2026
 
 Erste öffentliche Version (Beta). Die Versionen darunter waren nur intern.

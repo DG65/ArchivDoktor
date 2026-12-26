@@ -1,7 +1,7 @@
 # DG65-Toolkit Archiv-Doktor
 
 [![Symcon](https://img.shields.io/badge/Symcon-PHPModul-blue.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
-[![Modul Version](https://img.shields.io/badge/Modul%20Version-0.9.3-blue.svg)](https://github.com/DG65/ArchivDoktor)
+[![Modul Version](https://img.shields.io/badge/Modul%20Version-0.9.4-blue.svg)](https://github.com/DG65/ArchivDoktor)
 [![Symcon Version](https://img.shields.io/badge/Symcon%20Version-7.0%2B-blue.svg)](https://www.symcon.de/de/service/dokumentation/installation/)
 [![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-green.svg)](LICENSE)
 [![PayPal](https://img.shields.io/badge/PayPal-Spenden-00457C.svg)](https://paypal.me/DietmarGureth)
@@ -15,7 +15,7 @@ Ausreißer, vorübergehenden Versatz und Resets, normale Messwerte (Temperatur, 
 Prozent …) auf unmögliche und auffällige Werte. Jede Reparatur wird vorher gezeigt,
 im Journal festgehalten und lässt sich zurücknehmen. Danach wird neu aggregiert.
 
-Stand: v0.9.3, siehe [CHANGELOG.md](CHANGELOG.md). Die Zählerprüfung wurde am 24.12.2026 an einem echten Symcon 10.0 mit Testvariablen (Float und Integer,
+Stand: v0.9.4, siehe [CHANGELOG.md](CHANGELOG.md). Die Zählerprüfung wurde am 24.12.2026 an einem echten Symcon 10.0 mit Testvariablen (Float und Integer,
 jeweils kWh und Wh) getestet: Analyse, Vorschau, Reparatur von Ausreißer, Lücke und Versatz, Neuaggregation und
 Rückgängig. Mit 514.080 Werten (30 Tage, alle 5 s) dauerte die Analyse 3 s, eine Reparatur mit
 15.000 verschobenen Werten samt neuer Analyse 11 s. Auch das Formular
@@ -301,7 +301,7 @@ Archiv-Doktor nach jeder Reparatur darauf hin. Er löst das nicht selbst aus.
       CounterAnalyzer.php   Erkennung, ohne Symcon-Bezug
       FormLayout.php        Bereich „Formular: Aufbau“
       FormPanels.php        feste Bereiche des Formulars (Wozu, Neu, Doku, Feedback, Über)
-                            Feedback erscheint erst mit FORUM_URL (in module.php)
+                            Feedback nur mit FORUM_URL (in module.php)
       FollowError.php       dieselbe Differenz in anderen Zählern finden
       JournalCare.php       Journal aufräumen, reparierte Zeiträume für andere Module
       ProtectedVariable.php Variablen, die nur gemeldet werden
