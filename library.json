@@ -1,0 +1,12 @@
+{
+    "id": "{D2DBF888-92DD-402E-A31E-4644F991625A}",
+    "name": "DG65-Toolkit Archiv-Doktor",
+    "author": "DG65",
+    "url": "https://github.com/DG65/ArchivDoktor",
+    "compatibility": {
+        "version": "7.0"
+    },
+    "version": "0.9.3",
+    "build": 1,
+    "date": 1798302762
+}

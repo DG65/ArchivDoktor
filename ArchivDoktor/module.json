@@ -1,0 +1,14 @@
+{
+    "id": "{CEFA9356-CB4F-4482-A49F-B5F6E6AD728F}",
+    "name": "ArchivDoktor",
+    "type": 3,
+    "vendor": "",
+    "aliases": [
+        "DG65-Toolkit Archiv-Doktor"
+    ],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "ARDOK",
+    "url": "https://github.com/DG65/ArchivDoktor"
+}

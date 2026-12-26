@@ -1,0 +1,764 @@
+{
+    "elements": [
+        {
+            "type": "CheckBox",
+            "name": "AutoAll",
+            "caption": "Check all logged variables",
+            "onChange": "ARDOK_ShowSelection($id, $AutoAll);"
+        },
+        {
+            "type": "Label",
+            "name": "AutoAllStatus",
+            "caption": ""
+        },
+        {
+            "type": "Label",
+            "caption": "The module finds the variables, their kind and unit by itself. Just press \"Check now\" below. Without the tick only the variables entered under \"Fine tuning\" are checked.",
+            "name": "AutoAllHint"
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Fine tuning (optional)",
+            "expanded": false,
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "You do not have to enter anything here. An entry only makes sense if you know better than the automatic check, or want to leave out a variable."
+                },
+                {
+                    "type": "List",
+                    "name": "Variables",
+                    "caption": "Own settings for single variables",
+                    "rowCount": 5,
+                    "add": true,
+                    "delete": true,
+                    "loadValuesFromConfiguration": false,
+                    "columns": [
+                        {
+                            "caption": "Variable",
+                            "name": "VariableID",
+                            "width": "auto",
+                            "add": 0,
+                            "edit": {
+                                "type": "SelectVariable"
+                            }
+                        },
+                        {
+                            "caption": "Kind and unit (automatic)",
+                            "name": "UnitText",
+                            "width": "260px",
+                            "add": ""
+                        },
+                        {
+                            "caption": "Counter: max. increase",
+                            "name": "MaxPower",
+                            "width": "200px",
+                            "add": 0,
+                            "edit": {
+                                "type": "NumberSpinner",
+                                "digits": 2,
+                                "minimum": 0
+                            }
+                        },
+                        {
+                            "caption": "Counter: reference (optional)",
+                            "name": "ReferenceID",
+                            "width": "240px",
+                            "add": 0,
+                            "edit": {
+                                "type": "SelectVariable"
+                            }
+                        },
+                        {
+                            "caption": "Smallest value",
+                            "name": "MinValue",
+                            "width": "130px",
+                            "add": 0,
+                            "edit": {
+                                "type": "NumberSpinner",
+                                "digits": 2
+                            }
+                        },
+                        {
+                            "caption": "Largest value",
+                            "name": "MaxValue",
+                            "width": "130px",
+                            "add": 0,
+                            "edit": {
+                                "type": "NumberSpinner",
+                                "digits": 2
+                            }
+                        },
+                        {
+                            "caption": "Do not check",
+                            "name": "Skip",
+                            "width": "110px",
+                            "add": false,
+                            "edit": {
+                                "type": "CheckBox"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "Counter or measured value and the unit are read from the archive and the variable."
+                },
+                {
+                    "type": "Label",
+                    "caption": "Counters: max. increase = the most this counter can gain (with reserve), for energy (Wh, kWh, MWh) in kW, for all others in their own unit per hour, e.g. m³/h. 0 turns this check off, the detection is then less precise."
+                },
+                {
+                    "type": "Label",
+                    "caption": "Measured values (temperature, power, percent ...): smallest and largest value that can occur, e.g. 0 and 100 for percent. Everything outside is an error. Both 0 = no range, then only conspicuous single values and possible gaps are reported."
+                },
+                {
+                    "type": "Label",
+                    "caption": "Thresholds"
+                },
+                {
+                    "type": "Label",
+                    "caption": "The kWh values apply to energy counters. For all other counters the same number applies in their own unit. Only \"Gap from\" also applies to measured values."
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "NumberSpinner",
+                            "name": "MaxGap",
+                            "caption": "Gap from",
+                            "minimum": 60,
+                            "suffix": " s"
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "GapMinEnergy",
+                            "caption": "Gap only if increase exceeds",
+                            "digits": 3,
+                            "minimum": 0,
+                            "suffix": " kWh"
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "InterpolationStep",
+                            "caption": "Spacing of inserted values",
+                            "minimum": 10,
+                            "suffix": " s"
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "name": "MaxGapHint",
+                    "caption": "Gap from: a pause between two values counts as a gap from this length on."
+                },
+                {
+                    "type": "Label",
+                    "name": "GapMinEnergyHint",
+                    "caption": "Gap only if increase exceeds: pauses in which the counter gained less than this are ignored."
+                },
+                {
+                    "type": "Label",
+                    "name": "InterpolationStepHint",
+                    "caption": "Spacing of inserted values: at this distance values are added when a gap is filled."
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "NumberSpinner",
+                            "name": "Tolerance",
+                            "caption": "Tolerance",
+                            "digits": 4,
+                            "minimum": 0,
+                            "suffix": " kWh"
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "MaxExcursionHours",
+                            "caption": "Offset counts as permanent after",
+                            "minimum": 1,
+                            "suffix": " h"
+                        },
+                        {
+                            "type": "NumberSpinner",
+                            "name": "JournalCount",
+                            "caption": "Journal entries to keep",
+                            "minimum": 1,
+                            "maximum": 1000
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "name": "ToleranceHint",
+                    "caption": "Tolerance: a counter may fall by this much, e.g. through rounding, without being reported."
+                },
+                {
+                    "type": "Label",
+                    "name": "MaxExcursionHoursHint",
+                    "caption": "Offset counts as permanent after: if a counter does not return to its old level within this time, the jump is only a note."
+                },
+                {
+                    "type": "Label",
+                    "name": "JournalCountHint",
+                    "caption": "Journal entries to keep: nothing is removed by itself. If the journal gets longer, a note and a button to remove the oldest entries appear there."
+                }
+            ],
+            "name": "TuningPanel"
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Fixed time range (optional)",
+            "items": [
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "SelectDate",
+                            "name": "StartDate",
+                            "caption": "From"
+                        },
+                        {
+                            "type": "SelectDate",
+                            "name": "EndDate",
+                            "caption": "To"
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "The time range is read from the saved configuration: apply changes first."
+                }
+            ],
+            "name": "RangePanel",
+            "expanded": false
+        }
+    ],
+    "actions": [
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "NumberSpinner",
+                    "name": "Days",
+                    "caption": "Last days",
+                    "minimum": 1,
+                    "maximum": 3650,
+                    "value": 7
+                },
+                {
+                    "type": "Button",
+                    "caption": "Check now",
+                    "onClick": "ARDOK_AnalyzeDays($id, $Days);",
+                    "name": "CheckNow"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Check fixed time range",
+                    "onClick": "ARDOK_AnalyzeConfigured($id);",
+                    "name": "CheckRange"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Stop",
+                    "onClick": "ARDOK_StopCheck($id);",
+                    "name": "StopCheck",
+                    "visible": false
+                }
+            ]
+        },
+        {
+            "type": "Label",
+            "name": "CheckStatus",
+            "caption": "Nothing checked yet."
+        },
+        {
+            "type": "Label",
+            "name": "ProgressText",
+            "caption": "",
+            "visible": false
+        },
+        {
+            "type": "ProgressBar",
+            "name": "Progress",
+            "minimum": 0,
+            "maximum": 100,
+            "current": 0,
+            "visible": false,
+            "width": "100%"
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "Button",
+                    "name": "FilterAll",
+                    "caption": "All",
+                    "visible": false,
+                    "onClick": "ARDOK_ShowOnly($id, 'all');"
+                },
+                {
+                    "type": "Button",
+                    "name": "FilterSure",
+                    "caption": "Clear errors",
+                    "visible": false,
+                    "onClick": "ARDOK_ShowOnly($id, 'sure');"
+                },
+                {
+                    "type": "Button",
+                    "name": "FilterCheck",
+                    "caption": "Please check",
+                    "visible": false,
+                    "onClick": "ARDOK_ShowOnly($id, 'check');"
+                },
+                {
+                    "type": "Button",
+                    "name": "FilterTotals",
+                    "caption": "Hour and day values",
+                    "onClick": "ARDOK_ShowOnly($id, 'totals');",
+                    "visible": false
+                },
+                {
+                    "type": "Button",
+                    "name": "FilterNote",
+                    "caption": "Notes only",
+                    "visible": false,
+                    "onClick": "ARDOK_ShowOnly($id, 'note');"
+                }
+            ]
+        },
+        {
+            "type": "List",
+            "name": "Findings",
+            "rowCount": 1,
+            "add": false,
+            "delete": false,
+            "onEdit": "ARDOK_SetSelected($id, $Findings['ID'], $Findings['Repair']);",
+            "columns": [
+                {
+                    "caption": "ID",
+                    "name": "ID",
+                    "width": "0px",
+                    "visible": false
+                },
+                {
+                    "caption": "Selection",
+                    "name": "Repair",
+                    "width": "100px",
+                    "edit": {
+                        "type": "CheckBox"
+                    }
+                },
+                {
+                    "caption": "Variable",
+                    "name": "VariableID",
+                    "width": "330px"
+                },
+                {
+                    "caption": "Finding",
+                    "name": "TypeText",
+                    "width": "200px"
+                },
+                {
+                    "caption": "Time",
+                    "name": "Date",
+                    "width": "170px"
+                },
+                {
+                    "caption": "Curve",
+                    "name": "Curve",
+                    "width": "90px",
+                    "onClick": "ARDOK_ShowCurve($id, $Findings['ID']);"
+                },
+                {
+                    "caption": "Details",
+                    "name": "Detail",
+                    "width": "auto"
+                },
+                {
+                    "caption": "Suggestion",
+                    "name": "ActionText",
+                    "width": "260px"
+                }
+            ],
+            "values": [],
+            "visible": false
+        },
+        {
+            "type": "Label",
+            "name": "SelectionHint",
+            "caption": "Tick what you want to repair or what is no error. Nothing is changed before that.",
+            "visible": false
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "Button",
+                    "caption": "Select clear outliers",
+                    "onClick": "ARDOK_SelectAll($id, true);",
+                    "name": "SelectSure",
+                    "visible": false
+                },
+                {
+                    "type": "Button",
+                    "caption": "Select gaps as well",
+                    "onClick": "ARDOK_SelectGaps($id);",
+                    "name": "SelectGaps",
+                    "visible": false
+                },
+                {
+                    "type": "Button",
+                    "name": "SelectTotals",
+                    "caption": "Select hour and day values as well",
+                    "onClick": "ARDOK_SelectTotals($id);",
+                    "visible": false
+                },
+                {
+                    "type": "Button",
+                    "caption": "Clear selection",
+                    "onClick": "ARDOK_SelectAll($id, false);",
+                    "name": "ClearSelection",
+                    "visible": false
+                },
+                {
+                    "type": "Button",
+                    "caption": "No error",
+                    "onClick": "ARDOK_DismissSelected($id);",
+                    "name": "DismissButton",
+                    "visible": false
+                },
+                {
+                    "type": "Button",
+                    "caption": "Preview",
+                    "onClick": "ARDOK_Preview($id);",
+                    "name": "PreviewButton",
+                    "visible": false
+                },
+                {
+                    "type": "Button",
+                    "caption": "Repair selected",
+                    "confirm": "The selected findings will be repaired in the archive. The original values go into the journal and can be restored from there. Continue?",
+                    "onClick": "ARDOK_Repair($id, true);",
+                    "name": "RepairButton",
+                    "visible": false
+                },
+                {
+                    "type": "Button",
+                    "name": "RecomputeButton",
+                    "caption": "Recalculate hour and day values",
+                    "onClick": "ARDOK_RecomputeSelected($id, true);",
+                    "visible": false,
+                    "confirm": "Continue?"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "name": "ReplacePanel",
+            "caption": "🔁  Values from other variables",
+            "expanded": false,
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Was a measured value wrong or stuck for a while, although other variables have recorded the same thing? Then take over their values for this time, e.g. the total solar power from the sum of the single strings."
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "SelectVariable",
+                            "name": "ReplaceTarget",
+                            "caption": "Variable to correct",
+                            "width": "450px"
+                        },
+                        {
+                            "type": "SelectDateTime",
+                            "name": "ReplaceFrom",
+                            "caption": "From"
+                        },
+                        {
+                            "type": "SelectDateTime",
+                            "name": "ReplaceTo",
+                            "caption": "To"
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "Sources: one variable or several, several are added up. W and kW are converted. For measured values only, not for counters."
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "SelectVariable",
+                            "name": "ReplaceSource1",
+                            "caption": "Source",
+                            "width": "450px"
+                        },
+                        {
+                            "type": "SelectVariable",
+                            "name": "ReplaceSource2",
+                            "caption": "plus (optional)",
+                            "width": "450px"
+                        }
+                    ]
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "SelectVariable",
+                            "name": "ReplaceSource3",
+                            "caption": "plus (optional)",
+                            "width": "450px"
+                        },
+                        {
+                            "type": "SelectVariable",
+                            "name": "ReplaceSource4",
+                            "caption": "plus (optional)",
+                            "width": "450px"
+                        }
+                    ]
+                },
+                {
+                    "type": "RowLayout",
+                    "items": [
+                        {
+                            "type": "Button",
+                            "name": "ReplacePreview",
+                            "caption": "Preview",
+                            "onClick": "ARDOK_PreviewReplace($id, $ReplaceTarget, $ReplaceFrom, $ReplaceTo, json_encode([$ReplaceSource1, $ReplaceSource2, $ReplaceSource3, $ReplaceSource4]));",
+                            "visible": true
+                        },
+                        {
+                            "type": "Button",
+                            "name": "ReplaceButton",
+                            "caption": "Replace as in the preview",
+                            "onClick": "ARDOK_ReplacePreviewed($id, true);",
+                            "visible": false,
+                            "confirm": "Continue?"
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "Nothing is written before the preview. The original values go into the journal and can be restored from there."
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "name": "DismissedPanel",
+            "caption": "No error",
+            "expanded": false,
+            "visible": false,
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "You have marked these findings as no error. They are not reported again unless the value in the archive changes."
+                },
+                {
+                    "type": "List",
+                    "name": "Dismissed",
+                    "rowCount": 1,
+                    "add": false,
+                    "delete": false,
+                    "columns": [
+                        {
+                            "caption": "Key",
+                            "name": "Key",
+                            "width": "0px",
+                            "visible": false
+                        },
+                        {
+                            "caption": "Variable",
+                            "name": "VariableID",
+                            "width": "330px"
+                        },
+                        {
+                            "caption": "Finding",
+                            "name": "TypeText",
+                            "width": "200px"
+                        },
+                        {
+                            "caption": "Time",
+                            "name": "Date",
+                            "width": "170px"
+                        },
+                        {
+                            "caption": "Details",
+                            "name": "Detail",
+                            "width": "auto"
+                        },
+                        {
+                            "caption": "Marked on",
+                            "name": "Created",
+                            "width": "150px"
+                        }
+                    ],
+                    "values": []
+                },
+                {
+                    "type": "Button",
+                    "caption": "Report selected entry again",
+                    "onClick": "ARDOK_Undismiss($id, $Dismissed['Key'] ?? '');"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "name": "JournalPanel",
+            "caption": "Journal",
+            "expanded": false,
+            "visible": false,
+            "items": [
+                {
+                    "type": "Label",
+                    "name": "JournalHint",
+                    "caption": "",
+                    "visible": false
+                },
+                {
+                    "type": "List",
+                    "name": "Journal",
+                    "rowCount": 1,
+                    "add": false,
+                    "delete": false,
+                    "columns": [
+                        {
+                            "caption": "ID",
+                            "name": "ID",
+                            "width": "0px",
+                            "visible": false
+                        },
+                        {
+                            "caption": "Time",
+                            "name": "Date",
+                            "width": "170px"
+                        },
+                        {
+                            "caption": "Variable",
+                            "name": "VariableID",
+                            "width": "520px"
+                        },
+                        {
+                            "caption": "Status",
+                            "name": "StateText",
+                            "width": "180px"
+                        },
+                        {
+                            "caption": "Deleted",
+                            "name": "Removed",
+                            "width": "90px"
+                        },
+                        {
+                            "caption": "Written",
+                            "name": "Added",
+                            "width": "110px"
+                        },
+                        {
+                            "caption": "Content",
+                            "name": "Label",
+                            "width": "auto"
+                        }
+                    ],
+                    "values": []
+                },
+                {
+                    "type": "Button",
+                    "caption": "Undo selected journal entry",
+                    "confirm": "The original values of this entry will be restored. Continue?",
+                    "onClick": "ARDOK_Undo($id, $Journal['ID'] ?? '', true);",
+                    "name": "UndoButton"
+                },
+                {
+                    "type": "Button",
+                    "name": "CleanJournal",
+                    "caption": "Remove the oldest entries",
+                    "onClick": "ARDOK_CleanJournal($id, true);",
+                    "visible": false,
+                    "confirm": "Continue?"
+                }
+            ]
+        },
+        {
+            "type": "PopupAlert",
+            "name": "Popup",
+            "visible": false,
+            "popup": {
+                "items": [
+                    {
+                        "type": "Label",
+                        "name": "PopupText",
+                        "caption": ""
+                    },
+                    {
+                        "type": "Button",
+                        "caption": "This is no error, do not report it again",
+                        "onClick": "ARDOK_DismissShown($id);",
+                        "name": "PopupDismiss",
+                        "visible": false
+                    }
+                ]
+            }
+        },
+        {
+            "type": "PopupAlert",
+            "name": "CurvePopup",
+            "visible": false,
+            "popup": {
+                "items": [
+                    {
+                        "type": "Label",
+                        "name": "CurveText",
+                        "caption": ""
+                    },
+                    {
+                        "type": "Image",
+                        "name": "CurveImage",
+                        "image": "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
+                        "width": "900px"
+                    },
+                    {
+                        "type": "Button",
+                        "caption": "This is no error, do not report it again",
+                        "onClick": "ARDOK_DismissShown($id);",
+                        "name": "CurveDismiss"
+                    },
+                    {
+                        "type": "Button",
+                        "name": "CurveReplace",
+                        "caption": "Replace by values of other variables",
+                        "onClick": "ARDOK_UseForReplace($id);",
+                        "visible": false
+                    }
+                ]
+            }
+        }
+    ],
+    "status": [
+        {
+            "code": 102,
+            "icon": "active",
+            "caption": "Ready"
+        },
+        {
+            "code": 104,
+            "icon": "inactive",
+            "caption": "No variable entered"
+        },
+        {
+            "code": 201,
+            "icon": "error",
+            "caption": "No archive instance found"
+        },
+        {
+            "code": 202,
+            "icon": "error",
+            "caption": "Start date is after end date"
+        }
+    ]
+}
