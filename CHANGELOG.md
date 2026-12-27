@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.6 — 27.12.2026
+
+- Behoben: Tageszähler, deren erster Wert nach Mitternacht nicht 0 ist (zum Beispiel bei Abfrage alle 15 Minuten), wurden jeden Tag als „Rücksprung (bleibend)“ gemeldet. Das Modul erkennt sie jetzt daran, dass sie an mindestens drei Tagen um Mitternacht zurückfallen und sonst kaum.
+- Behoben: Nach einer einzelnen falschen Spitze in einem Tageszähler konnte der Verlauf des ganzen Tages als „Vorübergehender Versatz“ zum Verschieben vorgeschlagen werden. Jetzt wird nur die Spitze gemeldet.
+
 ## 0.9.5 — 27.12.2026
 
 - Behoben: Die Prüfung brach auf Systemen, deren PHP `set_time_limit` nicht kennt, sofort ab (gemeldet für Symcon 9.1 unter Windows).

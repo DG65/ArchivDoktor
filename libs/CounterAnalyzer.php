@@ -81,6 +81,8 @@ class CounterAnalyzer
     private const MIN_RESETS = 3;
     /** Mit weniger Vergleichsschritten wird nichts beurteilt */
     private const MIN_STEPS = 5;
+    /** So lange (Sekunden) nach Mitternacht darf ein Tageszähler zurückfallen, falls seine Uhr nachgeht */
+    private const LATE_RESET = 900;
 
     /** Wert vor dem Anker, nur wenn beide im Archiv direkt aufeinander folgen */
     private ?array $previous = null;
@@ -94,14 +96,38 @@ class CounterAnalyzer
     private array $filled;
     /** @var array{0:int,1:float}|null letzter echter Wert vor einer aufgefüllten Strecke */
     private ?array $fillStart = null;
+    /** Tageszähler: Der erste Rückfall je Tag um Mitternacht ist gewollt */
+    private bool $daily;
+    /** @var array{0:int,1:float}|null letzter übergebener Wert */
+    private ?array $last = null;
+    private int $midnight = PHP_INT_MIN;
+    private int $nextMidnight = PHP_INT_MIN;
+    private bool $fellToday = false;
+    private int $days = 0;
+    private int $midnightFalls = 0;
+    private int $otherFalls = 0;
 
     /**
      * @param array $filled Eigene Stützwerte [ts => wert], siehe RepairEngine::filledPoints()
+     * @param bool  $daily  Zweiter Durchgang für einen erkannten Tageszähler, siehe isDaily()
      */
-    public function __construct(AnalyzerConfig $config, array $filled = [])
+    public function __construct(AnalyzerConfig $config, array $filled = [], bool $daily = false)
     {
         $this->c = $config;
         $this->filled = $filled;
+        $this->daily = $daily;
+    }
+
+    /**
+     * Fiel der Zähler (fast) jeden Tag um Mitternacht zurück und sonst kaum? Der erste Wert des Tages muss
+     * dafür nicht 0 sein: Wer selten abfragt, sieht erst einen Stand, der schon wieder gezählt hat.
+     */
+    public function isDaily(): bool
+    {
+        return $this->midnightFalls >= self::MIN_RESETS && 3 * $this->midnightFalls >= 2 * $this->days
+            && 2 * $this->otherFalls <= $this->midnightFalls
+            //Mit nur ein, zwei Werten am Tag sind es Tagesergebnisse, kein zählender Tageszähler
+            && $this->count > 2 * $this->days;
     }
 
     public function push(int $ts, float $value): void
@@ -112,8 +138,56 @@ class CounterAnalyzer
         }
         $this->lastTs = $ts;
         $this->count++;
+        if ($this->fallsAtMidnight($ts, $value) && $this->daily) {
+            $this->startNewDay([$ts, $value]);
+            return;
+        }
         $this->stack[] = [$ts, $value];
         $this->drain();
+    }
+
+    /**
+     * Zählt mit, wann der Zähler zurückfällt. Ergebnis: Ist dies der erste Rückfall seit Mitternacht?
+     */
+    private function fallsAtMidnight(int $ts, float $value): bool
+    {
+        $last = $this->last;
+        $this->last = [$ts, $value];
+        if ($ts >= $this->nextMidnight) {
+            $this->midnight = (int) strtotime('today', $ts);
+            $this->nextMidnight = (int) strtotime('tomorrow', $ts);
+            $this->fellToday = false;
+            $this->days += $last === null ? 0 : 1;
+        }
+        if ($last === null || $value >= $last[1] - $this->c->tolerance) {
+            return false;
+        }
+        if ($this->fellToday || $last[0] >= $this->midnight + self::LATE_RESET) {
+            $this->otherFalls++;
+            return false;
+        }
+        $this->fellToday = true;
+        $this->midnightFalls++;
+        return true;
+    }
+
+    /**
+     * Gewolltes Zurücksetzen: Was vom Vortag noch offen ist, wird abgeschlossen, danach zählt nur der neue Tag.
+     */
+    private function startNewDay(array $r): void
+    {
+        while (count($this->exc) > 0) {
+            $this->finalizePermanent();
+            $this->drain();
+        }
+        //Der Vortag endete auf einem zu kleinen Wert: Dann ist das hier für den Zähler kein Rückfall
+        if ($this->anchor === null || $r[1] >= $this->anchor[1] - $this->c->tolerance) {
+            $this->stack[] = $r;
+            $this->drain();
+            return;
+        }
+        $this->exc = [$r];
+        $this->finalizePermanent(true);
     }
 
     public function finish(): array
@@ -618,12 +692,12 @@ class CounterAnalyzer
      * Die Exkursion kommt nicht zurück: als bleibend melden, das neue Niveau wird Anker
      * und die übrigen gepufferten Werte werden normal geprüft.
      */
-    private function finalizePermanent(): void
+    private function finalizePermanent(bool $newDay = false): void
     {
         $a = $this->anchor;
         $first = $this->exc[0];
         if ($first[1] < $a[1]) {
-            $type = $this->isReset($a, $first) ? self::TYPE_RESET : self::TYPE_DROP;
+            $type = $newDay || $this->isReset($a, $first) ? self::TYPE_RESET : self::TYPE_DROP;
             if ($type === self::TYPE_RESET) {
                 $this->resets[] = $first[0];
             }

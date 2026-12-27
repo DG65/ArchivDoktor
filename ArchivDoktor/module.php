@@ -65,6 +65,10 @@ class ArchivDoktor extends IPSModule
     private const REPO_URL = 'https://github.com/DG65/ArchivDoktor';
     //Neuigkeiten je Version, Texte englisch (Deutsch in locale.json)
     private const NEWS_VERSIONS = [
+        '0.9.6' => [
+            '• Fixed: daily counters that do not start at exactly 0 after midnight were reported as a drop every day.',
+            '• Fixed: after a single wrong peak in a daily counter, a whole day could be suggested for shifting. Now only the peak is reported.'
+        ],
         '0.9.5' => [
             '• Fixed: the check stopped right at the start on some Symcon systems (for example 9.1 on Windows).'
         ],
@@ -764,32 +768,17 @@ class ArchivDoktor extends IPSModule
             : [];
         $analyzer = $counter ? new CounterAnalyzer($config, $filled) : new GaugeAnalyzer($config, ...($range ?? [null, null]));
         $totals = $withTotals ? $this->storedTotals($archiveID, $variableID, $counter, $from, $to) : null;
-        $push = function (array $r) use ($analyzer, $totals)
-        {
-            $analyzer->push($r[0], $r[1]);
-            if ($totals !== null) {
-                $totals->push($r[0], $r[1]);
-            }
-        };
         $archive = new SymconArchive($archiveID);
-        //Einige Werte davor zum Vergleichen, sonst fehlt am Anfang des Zeitraums der Maßstab
-        foreach ($archive->readBefore($variableID, $from, self::WARMUP_RECORDS) as $r) {
-            $push($r);
-        }
-        $shown = $from;
         $step = $auto ? 30 * self::DAY : self::DAY;
-        foreach ($archive->stream($variableID, $from, $to) as $r) {
-            $push($r);
-            if ($r[0] - $shown >= $step) {
-                $shown = $r[0];
-                $progress(min(1.0, ($shown - $from) / max(1, $to - $from)));
-            }
+        $this->feed($archive, $variableID, $from, $to, $analyzer, $totals, $step, $progress);
+        $all = $analyzer->finish();
+        if ($analyzer instanceof CounterAnalyzer && $analyzer->isDaily() && $this->hasDoubtfulFall($all)) {
+            //Tageszähler, der nicht bei 0 anfängt: mit diesem Wissen noch einmal, sonst wäre jeder Tag ein Rücksprung
+            $analyzer = new CounterAnalyzer($config, $filled, true);
+            $this->feed($archive, $variableID, $from, $to, $analyzer, null, $step, $progress);
+            $all = $analyzer->finish();
         }
-        //Ebenso danach, sonst sieht ein Fehlwert kurz vor dem Ende wie ein bleibender Sprung aus
-        foreach ($archive->readAfter($variableID, $to, min(time(), $to + self::LOOKAHEAD_DAYS * self::DAY), self::WARMUP_RECORDS) as $r) {
-            $push($r);
-        }
-        $found = array_values(array_filter($this->trimParts($analyzer->finish(), $from, $to), function ($finding) use ($from, $to)
+        $found = array_values(array_filter($this->trimParts($all, $from, $to), function ($finding) use ($from, $to)
         {
             return $finding['To'] >= $from && $finding['From'] <= $to;
         }));
@@ -849,6 +838,44 @@ class ArchivDoktor extends IPSModule
     }
 
     /**
+     * Liest den Zeitraum und übergibt ihn an die Prüfung, bei Bedarf auch an den Vergleich der Tageswerte.
+     */
+    private function feed(SymconArchive $archive, int $variableID, int $from, int $to, $analyzer, ?StoredTotals $totals, int $step, callable $progress): void
+    {
+        $push = function (array $r) use ($analyzer, $totals)
+        {
+            $analyzer->push($r[0], $r[1]);
+            if ($totals !== null) {
+                $totals->push($r[0], $r[1]);
+            }
+        };
+        //Einige Werte davor zum Vergleichen, sonst fehlt am Anfang des Zeitraums der Maßstab
+        foreach ($archive->readBefore($variableID, $from, self::WARMUP_RECORDS) as $r) {
+            $push($r);
+        }
+        $shown = $from;
+        foreach ($archive->stream($variableID, $from, $to) as $r) {
+            $push($r);
+            if ($r[0] - $shown >= $step) {
+                $shown = $r[0];
+                $progress(min(1.0, ($shown - $from) / max(1, $to - $from)));
+            }
+        }
+        //Ebenso danach, sonst sieht ein Fehlwert kurz vor dem Ende wie ein bleibender Sprung aus
+        foreach ($archive->readAfter($variableID, $to, min(time(), $to + self::LOOKAHEAD_DAYS * self::DAY), self::WARMUP_RECORDS) as $r) {
+            $push($r);
+        }
+    }
+
+    /**
+     * Gibt es Befunde, die vom täglichen Zurücksetzen kommen können?
+     */
+    private function hasDoubtfulFall(array $findings): bool
+    {
+        return count(array_diff(array_column($findings, 'Type'), [CounterAnalyzer::TYPE_RESET, CounterAnalyzer::TYPE_GAP])) > 0;
+    }
+
+    /**
      * Wiederkehrende Fehlerwerte: Stellen vor und nach dem Zeitraum zählen zum Erkennen mit, gelöscht
      * wird nur im Zeitraum.
      */
@@ -883,7 +910,7 @@ class ArchivDoktor extends IPSModule
     {
         $falls = array_values(array_filter($findings, function ($f)
         {
-            return !in_array($f['Type'], [CounterAnalyzer::TYPE_GAP, CounterAnalyzer::TYPE_STEP_UP], true)
+            return !in_array($f['Type'], [CounterAnalyzer::TYPE_GAP, CounterAnalyzer::TYPE_STEP_UP, CounterAnalyzer::TYPE_RESET], true)
                 && $f['FirstValue'] > 0.05 * $f['AnchorValue'] && $f['FirstValue'] < 0.99 * $f['AnchorValue'];
         }));
         if (count($falls) < self::NO_COUNTER_FALLS) {

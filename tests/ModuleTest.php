@@ -1656,3 +1656,83 @@ TestKit::test('PHP-Funktionen, die nicht jedes Symcon kennt, nur mit function_ex
     TestKit::same(1, $count);
     TestKit::same(0, preg_match_all('/\b(set_time_limit|ini_set|ignore_user_abort|memory_get_usage|exec|shell_exec)\s*\(/', $guarded));
 });
+
+/**
+ * Tageszähler ab Mitternacht, dessen erster Wert schon gezählt hat. Der 25.10.2026 hat 25 Stunden.
+ */
+function lateDailyCounter(int $days, int $interval, int $seed): array
+{
+    mt_srand($seed);
+    $records = [];
+    $start = strtotime('2026-10-20');
+    for ($day = 0; $day < $days; $day++) {
+        $sum = 0.0;
+        $end = strtotime('+' . ($day + 1) . ' day', $start);
+        for ($t = strtotime('+' . $day . ' day', $start) + mt_rand(1, intdiv($interval, 2)); $t < $end; $t += $interval) {
+            $sum = round($sum + mt_rand(1, 30) / 1000 * $interval / 300, 3);
+            $records[] = [$t, $sum];
+        }
+    }
+    return $records;
+}
+
+function automaticFindings(array $records): array
+{
+    Mini::reset();
+    Mini::counter($records);
+    $module = new ArchivDoktor(Mini::id());
+    $module->Create();
+    $module->ApplyChanges();
+    $module->AnalyzeRange($records[0][0], end($records)[0] + 1);
+    for ($i = 0; $i < 3; $i++) {
+        $module->ContinueCheck();
+    }
+    return $module->GetFindings();
+}
+
+TestKit::test('Tageszähler, der nicht bei 0 anfängt: kein Rücksprung, auch bei Zeitumstellung', function ()
+{
+    foreach ([300, 900, 3600, 21600] as $interval) {
+        for ($seed = 1; $seed <= 5; $seed++) {
+            TestKit::same([], automaticFindings(lateDailyCounter(10, $interval, $seed)), $interval . '/' . $seed);
+        }
+    }
+});
+
+TestKit::test('Tageszähler, der nicht bei 0 anfängt: nur der falsche Wert wird vorgeschlagen', function ()
+{
+    foreach ([300, 900, 3600] as $interval) {
+        for ($seed = 1; $seed <= 5; $seed++) {
+            $records = lateDailyCounter(10, $interval, $seed);
+            $i = intdiv(count($records), 2) + 3;
+            $records[$i][1] = 48000.5;
+            $found = array_map(function ($f)
+            {
+                return [$f['From'], $f['To'], $f['Type']];
+            }, automaticFindings($records));
+            TestKit::same([[$records[$i][0], $records[$i][0], 'spike']], $found, $interval . '/' . $seed);
+        }
+    }
+});
+
+TestKit::test('Zurückfallen mitten am Tag bleibt beim Tageszähler ein Hinweis, normaler Zähler ist kein Tageszähler', function ()
+{
+    $records = lateDailyCounter(10, 900, 1);
+    //Ab Mittag des sechsten Tages fehlt die Hälfte
+    $noon = strtotime('2026-10-26 12:00');
+    $level = null;
+    foreach ($records as &$r) {
+        if ($r[0] >= $noon && $r[0] < strtotime('2026-10-27')) {
+            $level = $level ?? $r[1] / 2;
+            $r[1] = round($r[1] - $level, 3);
+        }
+    }
+    unset($r);
+    TestKit::same([['drop', 'none']], array_map(function ($f)
+    {
+        return [$f['Type'], $f['Action']];
+    }, automaticFindings($records)));
+    //Zählertausch genau um Mitternacht auf einen anderen Stand: weiter ein Rücksprung
+    $swap = array_merge(series(strtotime('2026-11-02'), 480, 900, 1000.0, 0.5), series(strtotime('2026-11-07'), 480, 900, 500.0, 0.5));
+    TestKit::same(['drop'], array_column(automaticFindings($swap), 'Type'));
+});
