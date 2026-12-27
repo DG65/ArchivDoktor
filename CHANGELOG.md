@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.5 — 27.12.2026
+
+- Behoben: Die Prüfung brach auf Systemen, deren PHP `set_time_limit` nicht kennt, sofort ab (gemeldet für Symcon 9.1 unter Windows).
+
 ## 0.9.4 — 26.12.2026
 
 - Neu: Bereich „Feedback im Symcon-Forum“ mit Link zum Forum-Thread. Er lässt sich ausblenden.

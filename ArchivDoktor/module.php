@@ -65,6 +65,9 @@ class ArchivDoktor extends IPSModule
     private const REPO_URL = 'https://github.com/DG65/ArchivDoktor';
     //Neuigkeiten je Version, Texte englisch (Deutsch in locale.json)
     private const NEWS_VERSIONS = [
+        '0.9.5' => [
+            '• Fixed: the check stopped right at the start on some Symcon systems (for example 9.1 on Windows).'
+        ],
         '0.9.4' => [
             '• New: link to the forum thread for feedback, bugs and wishes.'
         ],
@@ -403,8 +406,11 @@ class ArchivDoktor extends IPSModule
     {
         //Bricht PHP diesen Abschnitt hart ab (Speicher, Laufzeit), geht es damit trotzdem weiter
         $this->SetTimerInterval('Check', self::GUARD_MS);
-        //Eine Variable mit Millionen Werten braucht länger als die übliche Laufzeitgrenze
-        set_time_limit(600);
+        //Eine Variable mit Millionen Werten braucht länger als die übliche Laufzeitgrenze.
+        //Nicht jedes Symcon kennt die Funktion, der Aufruf bräche die Prüfung sonst ab (Forum, Symcon 9.1 unter Windows)
+        if (function_exists('set_time_limit')) {
+            set_time_limit(600);
+        }
         $check = json_decode($this->GetBuffer('Check'), true);
         $archiveID = $this->getArchiveID();
         if (!is_array($check) || $archiveID == 0) {

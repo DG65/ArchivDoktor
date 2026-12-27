@@ -475,7 +475,8 @@ TestKit::test('veröffentlicht: Neuigkeiten und Feedback nach der gemeinsamen Re
     $all = panelNames(elementsOf($module));
     TestKit::same(['PurposeIntroPanel', 'NewsPanel', '📖  Documentation & help', 'TuningPanel', 'RangePanel', 'FormLayoutPanel', 'ForumHintPanel', '🧡  About this module'], $all);
     $elements = elementsOf($module);
-    TestKit::same('🆕  Neu bis Version 0.9.4', $elements[1]['caption']);
+    $version = json_decode(file_get_contents(__DIR__ . '/../library.json'), true)['version'];
+    TestKit::same('🆕  Neu bis Version ' . $version, $elements[1]['caption']);
     $forum = $elements[count($elements) - 2];
     TestKit::same([true, 3], [$forum['expanded'], count($forum['items'])]);
     TestKit::same("echo 'https://example.org/thread';", $forum['items'][1]['onClick']);
@@ -1643,4 +1644,15 @@ TestKit::test('Auffüllen: ein Ausreißer direkt nach den Stützwerten wird weit
         }
         Mini::$archive[$variableID][$ts] = $good;
     }
+});
+
+TestKit::test('PHP-Funktionen, die nicht jedes Symcon kennt, nur mit function_exists', function ()
+{
+    $sources = '';
+    foreach (array_merge(glob(__DIR__ . '/../libs/*.php'), [__DIR__ . '/../ArchivDoktor/module.php']) as $file) {
+        $sources .= file_get_contents($file);
+    }
+    $guarded = preg_replace('/if \(function_exists\(\'(\w+)\'\)\) \{\s*\1\([^;]*\);\s*\}/', '', $sources, -1, $count);
+    TestKit::same(1, $count);
+    TestKit::same(0, preg_match_all('/\b(set_time_limit|ini_set|ignore_user_abort|memory_get_usage|exec|shell_exec)\s*\(/', $guarded));
 });

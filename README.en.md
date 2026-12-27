@@ -3,7 +3,7 @@
 # DG65-Toolkit Archiv-Doktor
 
 [![Symcon](https://img.shields.io/badge/Symcon-PHPModul-blue.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
-[![Module Version](https://img.shields.io/badge/Module%20Version-0.9.4-blue.svg)](https://github.com/DG65/ArchivDoktor)
+[![Module Version](https://img.shields.io/badge/Module%20Version-0.9.5-blue.svg)](https://github.com/DG65/ArchivDoktor)
 [![Symcon Version](https://img.shields.io/badge/Symcon%20Version-7.0%2B-blue.svg)](https://www.symcon.de/de/service/dokumentation/installation/)
 [![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-green.svg)](LICENSE)
 [![PayPal](https://img.shields.io/badge/PayPal-Donate-00457C.svg)](https://paypal.me/DietmarGureth)

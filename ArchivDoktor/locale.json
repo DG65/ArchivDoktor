@@ -287,6 +287,7 @@
             "too many values for a shift": "zu viele Werte für eine Verschiebung",
             "undone": "rückgängig gemacht",
             "• First public version (beta).": "• Erste öffentliche Version (Beta).",
+            "• Fixed: the check stopped right at the start on some Symcon systems (for example 9.1 on Windows).": "• Behoben: Die Prüfung brach auf manchen Symcon-Systemen gleich zu Beginn ab (zum Beispiel 9.1 unter Windows).",
             "• New: link to the forum thread for feedback, bugs and wishes.": "• Neu: Link zum Forum-Thread für Rückmeldungen, Fehler und Wünsche.",
             "ℹ️ The journal is now longer than set. Nothing is removed by itself, see \"Journal\".": "ℹ️ Das Journal ist jetzt länger als eingestellt. Von selbst wird nichts entfernt, siehe „Journal“.",
             "ℹ️ Your energy management (EMS) stores its daily balance. If it uses this variable, click \"🔄 Recalculate the last 30 days\" there.": "ℹ️ Dein Energiemanagement (EMS) speichert seine Tagesbilanz. Nutzt es diese Variable, klicke dort auf „🔄 Letzte 30 Tage neu rechnen“.",
